@@ -2,6 +2,10 @@
 
 Check a WordPress REST change against the Laravel applications that depend on it before scheduling a deployment. The review shows which requests fail, which fields changed and which release order keeps both consumers working.
 
+[![A WordPress change breaks a Laravel consumer and the corrected version passes both checks](docs/media/releaseferry.gif)](docs/media/releaseferry.mp4)
+
+[Watch the 16-second film with sound · 1080p](docs/media/releaseferry.mp4)
+
 ![Review of the candidate release showing field failures and the release matrix](docs/review.png)
 
 ## Try the incident
