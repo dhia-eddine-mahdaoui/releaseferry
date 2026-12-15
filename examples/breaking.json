@@ -1,0 +1,97 @@
+{
+  "central": {
+    "route": "GET /network/v1/notices/central",
+    "status": 200,
+    "headers": {
+      "X-Total-Count": "2"
+    },
+    "body": {
+      "events": [
+        {
+          "id": 27746640,
+          "site": "Central exchange",
+          "state": "planned",
+          "window": {
+            "end": "2027-01-12T04:00:00+00:00"
+          },
+          "reference": "MAINT-27746640"
+        },
+        {
+          "id": 4204600544,
+          "site": "Civic centre",
+          "state": "planned",
+          "window": {
+            "end": "2027-01-12T04:00:00+00:00"
+          },
+          "reference": "MAINT-4204600544"
+        }
+      ],
+      "area": "central"
+    }
+  },
+  "north": {
+    "route": "GET /network/v1/notices/north",
+    "status": 200,
+    "headers": {
+      "X-Total-Count": "1"
+    },
+    "body": {
+      "events": [
+        {
+          "id": "3595858905",
+          "site": "North park",
+          "state": "planned",
+          "window": {
+            "end": "2027-01-12T04:00:00+00:00"
+          },
+          "reference": "MAINT-3595858905"
+        }
+      ],
+      "area": "north"
+    }
+  },
+  "west": {
+    "route": "GET /network/v1/notices/west",
+    "status": 200,
+    "headers": {
+      "X-Total-Count": "1"
+    },
+    "body": {
+      "events": [
+        {
+          "id": 2650194534,
+          "site": "West harbour",
+          "state": "active",
+          "window": {
+            "end": null
+          },
+          "reference": "MAINT-2650194534"
+        }
+      ],
+      "area": "west"
+    }
+  },
+  "empty": {
+    "route": "GET /network/v1/notices/empty",
+    "status": 200,
+    "headers": {
+      "X-Total-Count": "0"
+    },
+    "body": {
+      "events": [],
+      "area": "empty"
+    }
+  },
+  "unknown": {
+    "route": "GET /network/v1/notices/unknown",
+    "status": 404,
+    "headers": [],
+    "body": {
+      "code": "unknown_area",
+      "message": "Unknown service area",
+      "data": {
+        "status": 404
+      }
+    }
+  }
+}

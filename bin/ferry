@@ -1,0 +1,33 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/vendor/autoload.php';
+use Ferry\Contract;
+use Ferry\Replay;
+
+function loadDoc(string $path):stdClass {
+    if(str_contains($path,'://')||!is_file($path)||!is_readable($path)) throw new InvalidArgumentException('Expected readable local file.');
+    return Contract::load(file_get_contents($path,false,null,0,2000001));
+}
+try{
+    $mode=$argv[1]??'help';
+    if($mode==='compare' && $argc===5){
+        $out=Contract::compare(loadDoc($argv[2]),loadDoc($argv[3]),loadDoc($argv[4]));
+        $exit=match($out['decision']){'pass'=>0,'block'=>1,default=>2};
+    }elseif($mode==='matrix' && $argc<=3){
+        $out=Replay::run(loadDoc(dirname(__DIR__).'/examples/captures.json'));
+        $exit=0;
+        if(isset($argv[2])){
+            if(!isset($out["matrix"]["current"][$argv[2]])||!in_array($argv[2],['stable','breaking','bridge'],true))throw new InvalidArgumentException('Unknown candidate');
+            foreach($out['matrix'] as $line)if($line[$argv[2]]['decision']!=='pass')$exit=1;
+        }
+    }else{
+        fwrite(STDERR,"ferry compare CONTRACT.json BASELINE.json CANDIDATE.json\nferry matrix [stable|breaking|bridge]\n");
+        exit($mode==='help'?0:2);
+    }
+    echo json_encode($out,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n";
+    exit($exit);
+}catch(Throwable $e){
+    fwrite(STDERR,"Review failed: ".$e->getMessage()."\n");
+    exit(2);
+}

@@ -1,0 +1,49 @@
+name: releaseferry-fixtures
+x-env: &wp
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: fixtures
+  WORDPRESS_DB_USER: fixture
+  WORDPRESS_DB_PASSWORD: ${FIXTURE_PASSWORD:?run bin/capture}
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: fixtures
+      MARIADB_USER: fixture
+      MARIADB_PASSWORD: ${FIXTURE_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","healthcheck.sh","--connect","--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 25
+    mem_limit: 384m
+  wp:
+    image: wordpress:php8.3-apache
+    environment: *wp
+    volumes:
+      - core:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","test","-s","/var/www/html/wp-config.php"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: [capture]
+    user: "33:33"
+    environment: *wp
+    volumes:
+      - core:/var/www/html
+      - ./examples/wordpress:/fixture:ro
+    mem_limit: 256m
+volumes:
+  core:
+networks:
+  default:
+    internal: true

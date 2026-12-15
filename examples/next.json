@@ -1,0 +1,86 @@
+{
+  "central": {
+    "route": "GET /network/v1/notices/central",
+    "status": 200,
+    "fields": {
+      "/body/events": "list",
+      "/headers/X-Total-Count": "string",
+      "/body/events/*/id": "int",
+      "/body/events/*/site": "string",
+      "/body/events/*/state": "string",
+      "/body/events/*/window/end": "timestamp|null"
+    },
+    "enums": {
+      "/body/events/*/state": [
+        "planned",
+        "in_progress"
+      ]
+    }
+  },
+  "north": {
+    "route": "GET /network/v1/notices/north",
+    "status": 200,
+    "fields": {
+      "/body/events": "list",
+      "/headers/X-Total-Count": "string",
+      "/body/events/*/id": "int",
+      "/body/events/*/site": "string",
+      "/body/events/*/state": "string",
+      "/body/events/*/window/end": "timestamp|null"
+    },
+    "enums": {
+      "/body/events/*/state": [
+        "planned",
+        "in_progress"
+      ]
+    }
+  },
+  "west": {
+    "route": "GET /network/v1/notices/west",
+    "status": 200,
+    "fields": {
+      "/body/events": "list",
+      "/headers/X-Total-Count": "string",
+      "/body/events/*/id": "int",
+      "/body/events/*/site": "string",
+      "/body/events/*/state": "string",
+      "/body/events/*/window/end": "timestamp|null"
+    },
+    "enums": {
+      "/body/events/*/state": [
+        "planned",
+        "in_progress"
+      ]
+    }
+  },
+  "empty": {
+    "route": "GET /network/v1/notices/empty",
+    "status": 200,
+    "fields": {
+      "/body/events": "list",
+      "/headers/X-Total-Count": "string",
+      "/body/events/*/id": "int",
+      "/body/events/*/site": "string",
+      "/body/events/*/state": "string",
+      "/body/events/*/window/end": "timestamp|null"
+    },
+    "enums": {
+      "/body/events/*/state": [
+        "planned",
+        "in_progress"
+      ]
+    }
+  },
+  "unknown": {
+    "route": "GET /network/v1/notices/unknown",
+    "status": 404,
+    "fields": {
+      "/body/code": "string"
+    },
+    "enums": {
+      "/body/code": [
+        "unknown_area"
+      ]
+    }
+  }
+}

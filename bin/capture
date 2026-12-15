@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export FIXTURE_PASSWORD=$(openssl rand -hex 24)
+project="releaseferry-$RANDOM-$$"
+compose(){ docker compose -p "$project" "$@"; }
+mkdir -p cache
+trap 'compose down --volumes --remove-orphans' EXIT
+compose up -d --wait db wp
+compose run --rm -T cli wp core install --url=http://fixture.invalid --title=Notices --admin_user=fixture --admin_email=ops@example.invalid --skip-email --prompt=admin_password <<<"$(openssl rand -hex 32)" >/dev/null
+compose run --rm -T --entrypoint sh cli -c 'cp /fixture/notices.php wp-content/plugins/notices.php && wp plugin activate notices'
+compose run --rm -T cli wp eval-file /fixture/collect.php >"cache/$project.json"
+php -r '$data=json_decode(file_get_contents($argv[1]),true,32,JSON_THROW_ON_ERROR); foreach($data["releases"] as $batch){if(count($batch)!==5 || $batch["central"]["status"]!==200 || $batch["unknown"]["status"]!==404) exit(1);}' "cache/$project.json"
+cp "cache/$project.json" examples/captures.json
+echo "Captured three provider releases."
