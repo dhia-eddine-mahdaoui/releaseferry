@@ -29,12 +29,20 @@ jobs:
           code=0
           bin/ferry matrix breaking > blocked.json || code=$?
           test "$code" = 1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: evidence-php-${{ matrix.php }}
-          path: |
-            fixed.json
-            blocked.json
+      - name: Record compatibility evidence
+        run: |
+          php -r '
+            $report=json_decode(file_get_contents("fixed.json"),true,32,JSON_THROW_ON_ERROR);
+            echo "## WordPress ".$report["wordpress"]." and Laravel ".$report["laravel"].PHP_EOL.PHP_EOL;
+            echo "| Consumer | Provider | Gate | Failed requests |".PHP_EOL;
+            echo "|---|---|---|---|".PHP_EOL;
+            foreach ($report["matrix"] as $consumer=>$versions) {
+              foreach ($versions as $name=>$run) {
+                $bad=array_filter($run["cases"],fn($c)=>count($c["candidate"]));
+                echo "| $consumer | $name | ".$run["decision"]." | ".count($bad)." / ".count($run["cases"])." |".PHP_EOL;
+              }
+            }
+          ' >> "$GITHUB_STEP_SUMMARY"
       - name: Browser workflow
         if: matrix.php == '8.3'
         run: |
